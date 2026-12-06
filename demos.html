@@ -207,7 +207,7 @@ y_i  = γ · x̂_i + β                 scale and shift with learned γ, β
   <p>Two linked views. Drag any input in the first box and watch every output move. The second box is the matrix that records those effects, and the backward pass uses the same matrix.</p>
 
   <div class="demo">
-    <h3 style="margin-top:0">Drag one observation’s input: every output moves</h3>
+    <h3 style="margin-top:0">Drag one sample’s input: every output moves</h3>
     <div class="row">
       <button class="b alt" id="cNo" aria-pressed="false">No BN</button>
       <button class="b" id="cBn" aria-pressed="true">With BN</button>
@@ -217,7 +217,7 @@ y_i  = γ · x̂_i + β                 scale and shift with learned γ, β
       <button class="b" id="cReset">Reset batch</button>
     </div>
     <div class="pair">
-      <div class="pane"><h4>Output vs input (each dot is one observation in the batch)</h4><svg id="cSvg" viewBox="0 0 340 320" role="img" aria-label="Scatter of BN output against input for each sample, with draggable points"></svg></div>
+      <div class="pane"><h4>Output vs input (each dot is one sample in the batch)</h4><svg id="cSvg" viewBox="0 0 340 320" role="img" aria-label="Scatter of BN output against input for each sample, with draggable points"></svg></div>
       <div class="pane"><h4>Inputs on top, outputs below</h4><svg id="nlSvg" viewBox="0 0 340 320" role="img" aria-label="Two number lines linking each input to its output, with draggable inputs"></svg></div>
     </div>
     <div class="cards">
@@ -239,17 +239,17 @@ y_i  = γ · x̂_i + β                 scale and shift with learned γ, β
     <div class="jgrid">
     <div class="hmwrap"><svg id="jSvg" viewBox="0 0 420 420" role="img" aria-label="Heatmap of the BN Jacobian, outputs by inputs"></svg></div>
     <div class="jexp">
-      <p><b>One neuron, a batch of m observations.</b> Every observation has an input x (what this neuron feeds into BN) and an output y (what BN returns). Each cell pairs two observations from the same batch: column j is the one whose input you change, row i is the one whose output you watch. Cell (i, j) = ∂y<sub>i</sub>/∂x<sub>j</sub>: how much observation i's output moves when observation j's input moves. When i = j it is the same observation. Diagonal cells (dashed outline) are an observation's effect on its own output; off-diagonal cells are one observation's effect on another observation's output.</p>
-      <div class="card" id="jCardNo"><small>Without BN</small><p>Each observation passes through on its own (y<sub>i</sub> = x<sub>i</sub>), so the diagonal is 1 and every off-diagonal cell is 0: observations never affect each other.</p></div>
-      <div class="card" id="jCardBn"><small>With BN</small><p>Every observation's output uses the batch mean and variance, so every cell is non-zero. The diagonal is a bit below γ/s. Off-diagonal cells, −(γ/s)(1 + x̂<sub>i</sub>x̂<sub>j</sub>)/m, are small and usually negative: raising one observation's input lifts the mean and pulls the other outputs down. A cell turns positive when the two observations sit far apart on opposite sides of the mean (x̂<sub>i</sub>x̂<sub>j</sub> &lt; −1).</p></div>
-      <p>A layer with many neurons has one matrix like this per neuron. BN never mixes neurons, only observations.</p>
+      <p><b>One neuron, a batch of m samples.</b> Every sample has an input x (what this neuron feeds into BN) and an output y (what BN returns). Each cell pairs two samples from the same batch: column j is the one whose input you change, row i is the one whose output you watch. Cell (i, j) = ∂y<sub>i</sub>/∂x<sub>j</sub>: how much sample i's output moves when sample j's input moves. When i = j it is the same sample. Diagonal cells (dashed outline) are an sample's effect on its own output; off-diagonal cells are one sample's effect on another sample's output.</p>
+      <div class="card" id="jCardNo"><small>Without BN</small><p>Each sample passes through on its own (y<sub>i</sub> = x<sub>i</sub>), so the diagonal is 1 and every off-diagonal cell is 0: samples never affect each other.</p></div>
+      <div class="card" id="jCardBn"><small>With BN</small><p>Every sample's output uses the batch mean and variance, so every cell is non-zero. The diagonal is a bit below γ/s. Off-diagonal cells, −(γ/s)(1 + x̂<sub>i</sub>x̂<sub>j</sub>)/m, are small and usually negative: raising one sample's input lifts the mean and pulls the other outputs down. A cell turns positive when the two samples sit far apart on opposite sides of the mean (x̂<sub>i</sub>x̂<sub>j</sub> &lt; −1).</p></div>
+      <p>A layer with many neurons has one matrix like this per neuron. BN never mixes neurons, only samples.</p>
     </div>
     </div>
     <p class="note">Click a cell to see where its value comes from.</p>
     <div class="tw"><table id="jDet"></table></div>
     <p class="note">Backward pass: ∂ℓ/∂xⱼ = Σᵢ ∂ℓ/∂yᵢ · Jᵢⱼ. Read down column j: the gradient reaching input j collects a share from every output. The off-diagonal cells are the cross-sample gradients. Without BN they are all zero.</p>
     <p class="note">With BN every row and every column sums to 0. Rows: shifting all inputs by the same amount changes no output, because BN subtracts the mean. Columns: moving one input never changes the total of the outputs, which stays m·β. The row sums are also why the input gradients always add up to 0.</p>
-    <p class="note"><span class="tag c-IS15">IS15 · §2</span>Backprop through normalization needs the Jacobian with respect to the whole batch, not just the observation itself. The cell formula Jᵢⱼ = (γ/s)(δᵢⱼ − 1/m − x̂ᵢx̂ⱼ/m) is my own algebra from IS15's chain rule, and the table checks it against a finite-difference derivative.</p>
+    <p class="note"><span class="tag c-IS15">IS15 · §2</span>Backprop through normalization needs the Jacobian with respect to the whole batch, not just the sample itself. The cell formula Jᵢⱼ = (γ/s)(δᵢⱼ − 1/m − x̂ᵢx̂ⱼ/m) is my own algebra from IS15's chain rule, and the table checks it against a finite-difference derivative.</p>
   </div>
 
 <div class="eq"><div class="eq-tex">\[\begin{aligned}
@@ -275,7 +275,7 @@ g_i &= \gamma\,\frac{\partial \ell}{\partial y_i}, \qquad s=\sqrt{\sigma_B^2+\ep
 
   <ul class="pts">
     <li class="pt" data-src="IS15"><span class="tag">IS15 · §3 after Alg. 1</span>Explicit backward formulas for ∂ℓ/∂x̂, ∂ℓ/∂σ², ∂ℓ/∂μ, ∂ℓ/∂x_i, ∂ℓ/∂γ, ∂ℓ/∂β (block above).</li>
-    <li class="pt" data-src="IS15"><span class="tag">IS15 · §2</span>Backprop through normalization needs the Jacobian with respect to the observation and with respect to the whole set. Ignoring the second leads to blow-up (their bias-update observation).</li>
+    <li class="pt" data-src="IS15"><span class="tag">IS15 · §2</span>Backprop through normalization needs the Jacobian with respect to the sample and with respect to the whole set. Ignoring the second leads to blow-up (their bias-update sample).</li>
     <li class="pt" data-src="ST18"><span class="tag">ST18 · §4.2, Thm 4.1</span>Indirect: bounds the gradient norm with a γ²/σ_j² factor and subtracts the components of the gradient along the all-ones direction and along ŷ. Same structure as the projection read below.</li>
     <li class="pt" data-src="ST18"><span class="tag">ST18 · §4.2, Thm 4.2</span>Analogous bound for the Hessian quadratic form.</li>
     <li class="own">Σ_i ∂ℓ/∂x_i = 0 exactly: BN's backward pass removes the all-ones direction from the incoming gradient.</li>
@@ -681,8 +681,8 @@ function simulate(mode,opt){
     hm.setAttribute("viewBox","0 0 "+W+" "+Hh);
     var defs=el("defs",{},hm),lg=el("linearGradient",{id:"jGrad",x1:"0",x2:"1",y1:"0",y2:"0"},defs);
     [["0%","var(--nobn)"],["50%","var(--soft)"],["100%","var(--bn)"]].forEach(function(s){var st=el("stop",{offset:s[0]},lg);st.style.stopColor=s[1]});
-    var tx=el("text",{x:left+gw/2,y:14,"text-anchor":"middle"},hm);tx.textContent="BN input xⱼ of observation j";tx.style.fontWeight="600";tx.style.fill="var(--fg)";
-    var ty=el("text",{x:12,y:top+gw/2,"text-anchor":"middle",transform:"rotate(-90 12 "+(top+gw/2)+")"},hm);ty.textContent="BN output yᵢ of observation i";ty.style.fontWeight="600";ty.style.fill="var(--fg)";
+    var tx=el("text",{x:left+gw/2,y:14,"text-anchor":"middle"},hm);tx.textContent="BN input xⱼ of sample j";tx.style.fontWeight="600";tx.style.fill="var(--fg)";
+    var ty=el("text",{x:12,y:top+gw/2,"text-anchor":"middle",transform:"rotate(-90 12 "+(top+gw/2)+")"},hm);ty.textContent="BN output yᵢ of sample i";ty.style.fontWeight="600";ty.style.fill="var(--fg)";
     for(j=0;j<m;j++){
       var c1=el("text",{x:left+j*cs+cs/2,y:top-24,"text-anchor":"middle"},hm);c1.textContent="obs "+(j+1);c1.style.fill="var(--fg)";
       var c2=el("text",{x:left+j*cs+cs/2,y:top-10,"text-anchor":"middle"},hm);c2.textContent="x="+arr[j].toFixed(1);c2.style.fontSize="9px";
@@ -721,7 +721,7 @@ function simulate(mode,opt){
     /* detail */
     var a=Math.min(S.sel[0],m-1),b=Math.min(S.sel[1],m-1);S.sel=[a,b];
     var h=1e-4,p=arr.slice(),n=arr.slice();p[b]+=h;n[b]-=h;var fd=(out(p)[a]-out(n)[a])/(2*h);
-    var head='Row '+(a+1)+', column '+(b+1)+': how much observation '+(a+1)+'’s output y'+(a+1)+' moves per unit move of observation '+(b+1)+'’s input x'+(b+1);
+    var head='Row '+(a+1)+', column '+(b+1)+': how much sample '+(a+1)+'’s output y'+(a+1)+' moves per unit move of sample '+(b+1)+'’s input x'+(b+1);
     var html;
     if(!S.bn){
       html='<tr><th colspan="2">'+head+'</th></tr><tr><td>Without BN, yᵢ = xᵢ, so the matrix is the identity: 1 on the diagonal, 0 everywhere else.</td><td class="mono">'+J[a][b].toFixed(4)+'</td></tr>';
