@@ -684,13 +684,13 @@ function simulate(mode,opt){
     var tx=el("text",{x:left+gw/2,y:14,"text-anchor":"middle"},hm);tx.textContent="BN input xⱼ of sample j";tx.style.fontWeight="600";tx.style.fill="var(--fg)";
     var ty=el("text",{x:12,y:top+gw/2,"text-anchor":"middle",transform:"rotate(-90 12 "+(top+gw/2)+")"},hm);ty.textContent="BN output yᵢ of sample i";ty.style.fontWeight="600";ty.style.fill="var(--fg)";
     for(j=0;j<m;j++){
-      var c1=el("text",{x:left+j*cs+cs/2,y:top-24,"text-anchor":"middle"},hm);c1.textContent="obs "+(j+1);c1.style.fill="var(--fg)";
+      var c1=el("text",{x:left+j*cs+cs/2,y:top-24,"text-anchor":"middle"},hm);c1.textContent="j = "+(j+1);c1.style.fill="var(--fg)";
       var c2=el("text",{x:left+j*cs+cs/2,y:top-10,"text-anchor":"middle"},hm);c2.textContent="x="+arr[j].toFixed(1);c2.style.fontSize="9px";
     }
     var sh=el("text",{x:left+gw+30,y:top-10,"text-anchor":"middle"},hm);sh.textContent="row Σ";
     for(i=0;i<m;i++){
       var my=top+i*cs+cs/2;
-      var r1=el("text",{x:left-8,y:my-1,"text-anchor":"end"},hm);r1.textContent="obs "+(i+1);r1.style.fill="var(--fg)";
+      var r1=el("text",{x:left-8,y:my-1,"text-anchor":"end"},hm);r1.textContent="i = "+(i+1);r1.style.fill="var(--fg)";
       var r2=el("text",{x:left-8,y:my+10,"text-anchor":"end"},hm);r2.textContent="y="+ys[i].toFixed(2);r2.style.fontSize="9px";
       for(j=0;j<m;j++){
         (function(i,j){
